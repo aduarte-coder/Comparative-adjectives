@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparative Adjectives Adventure! 🌟</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0d1b2a;
+    --card: #1a2d42;
+    --amber: #f59e0b;
+    --amber2: #fbbf24;
+    --green: #10b981;
+    --red: #ef4444;
+    --blue: #38bdf8;
+    --purple: #a78bfa;
+    --text: #f0f4f8;
+    --muted: #7b93ab;
+    --border: #2a4060;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(1px 1px at 10% 15%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 30% 40%, #ffffff33, transparent),
+      radial-gradient(1px 1px at 55% 10%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 75% 60%, #ffffff33, transparent),
+      radial-gradient(1px 1px at 90% 25%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 20% 80%, #ffffff22, transparent),
+      radial-gradient(1px 1px at 60% 75%, #ffffff33, transparent),
+      radial-gradient(ellipse at 30% 0%, #1e3a5f66 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, #1a2d4266 0%, transparent 60%);
+  }
+
+  #app {
+    position: relative; z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header { text-align: center; animation: dropIn .6s cubic-bezier(.34,1.56,.64,1); }
+  .header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--amber), var(--amber2), #fb923c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .header p { color: var(--muted); font-size: .88rem; font-weight: 700; margin-top: 4px; }
+
+  .score-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%; }
+  .pill {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-size: .82rem; font-weight: 800;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .progress-track { width: 100%; height: 8px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--amber));
+    border-radius: 10px;
+    transition: width .5s ease;
+  }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 26px 22px;
+    width: 100%;
+    display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    animation: slideUp .4s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: .68rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 1px;
+    align-self: flex-start;
+  }
+  .badge-mcq  { background: #38bdf822; color: var(--blue);   border: 1px solid #38bdf844; }
+  .badge-tf   { background: #10b98122; color: var(--green);  border: 1px solid #10b98144; }
+  .badge-fill { background: #a78bfa22; color: var(--purple); border: 1px solid #a78bfa44; }
+
+  .q-text {
+    font-size: clamp(.95rem, 2.6vw, 1.1rem);
+    font-weight: 800;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+
+  /* ── MCQ: NO hints, just letters ── */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:480px){ .options { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #ffffff08;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: .9rem; font-weight: 700;
+    cursor: pointer; text-align: left;
+    transition: all .18s;
+    line-height: 1.4;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .opt-btn .letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--muted);
+    font-size: .8rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .18s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: #38bdf812;
+    transform: translateY(-2px);
+  }
+  .opt-btn:hover:not(:disabled) .letter {
+    background: var(--blue);
+    color: #0d1b2a;
+  }
+  .opt-btn.correct { border-color: var(--green) !important; background: #10b98120 !important; }
+  .opt-btn.correct .letter { background: var(--green) !important; color: #0d1b2a !important; }
+  .opt-btn.wrong   { border-color: var(--red) !important;   background: #ef444420 !important; }
+  .opt-btn.wrong .letter   { background: var(--red) !important;   color: #fff !important; }
+  .opt-btn:disabled { cursor: default; transform: none; }
+
+  /* ── TRUE/FALSE: plain buttons ── */
+  .tf-row { display: flex; gap: 14px; justify-content: center; }
+  .tf-btn {
+    flex: 1; max-width: 220px;
+    padding: 18px;
+    border-radius: 18px;
+    border: 2px solid var(--border);
+    background: #ffffff08;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.15rem; font-weight: 800;
+    cursor: pointer; color: var(--text);
+    transition: all .18s;
+  }
+  .tf-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.25); border-color: var(--blue); background: #38bdf812; }
+  .tf-btn.correct { border-color: var(--green) !important; background: #10b98120 !important; color: var(--green) !important; }
+  .tf-btn.wrong   { border-color: var(--red) !important;   background: #ef444420 !important; color: var(--red) !important; }
+  .tf-btn:disabled { cursor: default; transform: none; }
+
+  /* ── FILL ── */
+  .hint-box {
+    background: #f59e0b15;
+    border: 1px solid #f59e0b44;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: .82rem; font-weight: 700;
+    color: var(--amber);
+  }
+  .fill-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fill-input {
+    flex: 1; min-width: 130px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: #ffffff0a;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .fill-input:focus { border-color: var(--purple); }
+  .fill-input.correct { border-color: var(--green) !important; background: #10b98115 !important; }
+  .fill-input.wrong   { border-color: var(--red) !important;   background: #ef444415 !important; }
+
+  .submit-btn {
+    padding: 12px 22px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: .9rem; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(56,189,248,.3);
+    transition: all .18s;
+  }
+  .submit-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
+  .submit-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: .88rem; font-weight: 700;
+    display: flex; gap: 10px; align-items: flex-start;
+    animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .feedback.ok  { background: #10b98115; border: 2px solid var(--green); color: #6ee7b7; }
+  .feedback.err { background: #ef444415; border: 2px solid var(--red);   color: #fca5a5; }
+  .fb-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+  .rule-box {
+    background: #a78bfa15;
+    border: 1px solid #a78bfa44;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: .82rem; font-weight: 700;
+    color: #c4b5fd;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  .next-btn {
+    padding: 13px 30px;
+    border-radius: 14px; border: none;
+    background: linear-gradient(135deg, var(--green), #059669);
+    color: #fff;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1rem; font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(16,185,129,.35);
+    align-self: flex-start;
+    animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+    transition: all .18s;
+  }
+  .next-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+  /* ── RESULT ── */
+  .result-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    padding: 36px 24px;
+    width: 100%; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: slideUp .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .trophy    { font-size: 5rem; animation: bounce .9s ease infinite alternate; }
+  .res-title { font-family: 'Baloo 2', cursive; font-size: 2rem; font-weight: 900; color: var(--amber); margin: 10px 0 4px; }
+  .res-sub   { color: var(--muted); font-weight: 700; font-size: .93rem; margin-bottom: 16px; }
+  .res-score { font-family: 'Baloo 2', cursive; font-size: 3.5rem; font-weight: 900; color: var(--text); }
+  .res-stars { font-size: 1.8rem; margin: 6px 0 20px; }
+  .summary-box {
+    background: #a78bfa12;
+    border: 1px solid #a78bfa33;
+    border-radius: 16px;
+    padding: 16px 20px; text-align: left;
+    font-size: .84rem; font-weight: 700; color: #c4b5fd; margin-bottom: 8px;
+  }
+  .summary-box .sum-title { color: var(--amber); font-size: .95rem; margin-bottom: 10px; }
+  .summary-box .sum-row   { margin-top: 6px; }
+  .restart-btn {
+    margin-top: 20px;
+    padding: 14px 36px;
+    border-radius: 16px; border: none;
+    background: linear-gradient(135deg, var(--amber), #f97316);
+    color: #0d1b2a;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.1rem; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(245,158,11,.4);
+    transition: all .2s;
+  }
+  .restart-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+  .sparkle {
+    position: fixed; font-size: 1.9rem; pointer-events: none; z-index: 9999;
+    animation: sparkleUp 1.1s ease-out forwards;
+  }
+
+  @keyframes dropIn   { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes slideUp  { from{opacity:0;transform:translateY(24px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes popIn    { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+  @keyframes bounce   { from{transform:translateY(0)} to{transform:translateY(-14px)} }
+  @keyframes sparkleUp{
+    0%  {opacity:1;transform:scale(0) translateY(0)}
+    50% {opacity:1;transform:scale(1.4) translateY(-55px)}
+    100%{opacity:0;transform:scale(1)  translateY(-115px)}
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app"></div>
+
+<script>
+const ALL_QUESTIONS = [
+  { type:"mcq", q:"A giraffe 🦒 is 5 m tall. A dog 🐕 is 0.5 m tall.\nWhich sentence is CORRECT?",
+    opts:["A giraffe is taller than a dog.","A dog is taller than a giraffe.","A giraffe is more tall than a dog.","A giraffe is tallest than a dog."],
+    ans:0, exp:"✅ Correct! Short adjectives add -er + than. &nbsp; tall → taller", rule:"Short adjectives (1–2 syllables) → add <b>-ER + than</b>" },
+
+  { type:"mcq", q:"A suitcase 🧳 weighs 20 kg. A backpack 🎒 weighs 4 kg.\nChoose the CORRECT sentence:",
+    opts:["The backpack is heavier than the suitcase.","The suitcase is heavier than the backpack.","The suitcase is more heavy than the backpack.","The suitcase is heavyer than the backpack."],
+    ans:1, exp:"✅ Correct! Adjectives ending in -y: drop Y, add -ier. &nbsp; heavy → heavier", rule:"Adjectives ending in <b>consonant + Y</b> → drop Y, add <b>-IER</b>" },
+
+  { type:"mcq", q:"This movie 🎬 has 5 stars ⭐⭐⭐⭐⭐.\nThat show 📺 has 2 stars ⭐⭐.\nWhich is correct?",
+    opts:["This movie is more interesting than the show.","This movie is interestinger than the show.","The show is more interesting than the movie.","This movie is most interesting than the show."],
+    ans:0, exp:"✅ Correct! Long adjectives (3+ syllables) → MORE + adjective.", rule:"Long adjectives (3+ syllables) → <b>MORE + adjective + than</b>" },
+
+  { type:"mcq", q:"A cheetah 🐆 runs at 120 km/h.\nA turtle 🐢 moves at 0.3 km/h.\nChoose the CORRECT sentence:",
+    opts:["The turtle is faster than the cheetah.","The cheetah is more fast than the turtle.","The cheetah is faster than the turtle.","The cheetah is fastest than the turtle."],
+    ans:2, exp:"✅ Correct! fast → faster. Short adjectives never use 'more'.", rule:"fast → <b>faster</b> (not 'more fast' ❌)" },
+
+  { type:"mcq", q:"My cat 🐱 is 3 years old.\nYour dog 🐕 is 8 years old.\nWhich sentence is correct?",
+    opts:["Your dog is older than my cat.","My cat is older than your dog.","Your dog is more old than my cat.","Your dog is eldest than my cat."],
+    ans:0, exp:"✅ Correct! old → older. 8 > 3, so the dog is older.", rule:"old → <b>older</b> (short adjective → add -er)" },
+
+  { type:"mcq", q:"Choose the sentence with the CORRECT comparative of 'beautiful' 🌸:",
+    opts:["This flower is beautifuler than that one.","This flower is beautifullier than that one.","This flower is more beautiful than that one.","This flower is most beautiful than that one."],
+    ans:2, exp:"✅ Correct! 'Beautiful' has 3 syllables → more beautiful.", rule:"beautiful → <b>more beautiful</b>" },
+
+  { type:"truefalse", q:'Is this sentence CORRECT?\n\n"A cheetah 🐆 is more fast than a turtle 🐢."',
+    ans:false, hint:"💡 Is 'fast' a short or long adjective?",
+    exp:"❌ Wrong! 'Fast' is short (1 syllable) → FASTER, not 'more fast'.", rule:"Never use <b>MORE</b> with short adjectives!" },
+
+  { type:"truefalse", q:'Is this sentence CORRECT?\n\n"This painting 🖼️ is more beautiful than that one."',
+    ans:true, hint:"💡 Count the syllables: beau-ti-ful = ?",
+    exp:"✅ Correct! 'Beautiful' has 3 syllables → more beautiful.", rule:"beautiful → <b>more beautiful</b>" },
+
+  { type:"truefalse", q:'Is this sentence CORRECT?\n\n"This exercise 💪 is difficulter than the last one."',
+    ans:false, hint:"💡 Count syllables: dif-fi-cult = ?",
+    exp:"❌ Wrong! 'Difficult' is long → MORE difficult, never 'difficulter'.", rule:"difficult → <b>more difficult</b>" },
+
+  { type:"truefalse", q:'Is this sentence CORRECT?\n\n"July ☀️ is hotter than January ❄️ in Argentina 🇦🇷."',
+    ans:false, hint:"💡 Think about seasons in Argentina (southern hemisphere)!",
+    exp:"❌ The grammar is correct (hot → hotter ✅) but the FACT is wrong! In Argentina, January is summer — so January is hotter!", rule:"hot → <b>hotter</b>. But in Argentina, January = summer! 🌞" },
+
+  { type:"fill", q:"A whale 🐋 is _______ than a fish 🐟.  (big)", ans:"bigger",
+    hint:"💡 CVC pattern → double the last consonant before -er!",
+    exp:"✅ big → bigger  (double the G + -er)", rule:"big → <b>bigger</b> (CVC: double final consonant)" },
+
+  { type:"fill", q:"My sister is _______ than my brother.  (young)", ans:"younger",
+    hint:"💡 'Young' is a short adjective.",
+    exp:"✅ young → younger", rule:"young → <b>younger</b> (add -er)" },
+
+  { type:"fill", q:"An elephant 🐘 is _______ than a cat 🐱.  (heavy)", ans:"heavier",
+    hint:"💡 Drop the Y and add -ier.",
+    exp:"✅ heavy → heavier (drop Y + IER)", rule:"heavy → <b>heavier</b>" },
+
+  { type:"fill", q:"This problem 🧩 is _______ than the last one.  (difficult)", ans:"more difficult",
+    hint:"💡 Count syllables: dif-fi-cult = 3. Long adjective!",
+    exp:"✅ difficult → more difficult", rule:"difficult → <b>more difficult</b>" },
+
+  { type:"fill", q:"The Sahara 🏜️ is _______ than Iceland 🧊.  (hot)", ans:"hotter",
+    hint:"💡 CVC pattern — double the T!",
+    exp:"✅ hot → hotter (double the T + -er)", rule:"hot → <b>hotter</b>" },
+];
+
+const LETTERS = ['A','B','C','D'];
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-.5); }
+
+let questions = shuffle(ALL_QUESTIONS);
+let idx=0, score=0, lives=3, answered=false;
+
+function render(){
+  const app = document.getElementById('app');
+  if(idx >= questions.length || lives <= 0){
+    app.innerHTML = resultHTML(); return;
+  }
+  const q = questions[idx];
+  const pct = Math.round((idx/questions.length)*100);
+  app.innerHTML = `
+    <div class="header">
+      <h1>🌟 Comparative Adventure!</h1>
+      <p>English · Comparative Adjectives · 4th Grade</p>
+    </div>
+    <div class="score-bar">
+      <div class="pill">📝 ${idx+1} / ${questions.length}</div>
+      <div class="pill">⭐ ${score} pts</div>
+      <div class="pill">${'❤️'.repeat(lives)}${'🤍'.repeat(Math.max(0,3-lives))}</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card" id="card">${questionHTML(q)}</div>
+  `;
+  attachEvents(q);
+}
+
+function questionHTML(q){
+  const badges = {mcq:'badge-mcq', truefalse:'badge-tf', fill:'badge-fill'};
+  const labels = {mcq:'Multiple Choice', truefalse:'True or False', fill:'Fill in the Blank'};
+  let body = '';
+
+  if(q.type === 'mcq'){
+    // Options shown with A B C D — NO ✅❌ icons
+    body = `<div class="options">${q.opts.map((o,i)=>
+      `<button class="opt-btn" data-i="${i}">
+        <span class="letter">${LETTERS[i]}</span>${o}
+      </button>`).join('')}</div>`;
+
+  } else if(q.type === 'truefalse'){
+    body = `
+      ${q.hint ? `<div class="hint-box">${q.hint}</div>` : ''}
+      <div class="tf-row">
+        <button class="tf-btn" data-val="true">TRUE</button>
+        <button class="tf-btn" data-val="false">FALSE</button>
+      </div>`;
+
+  } else {
+    body = `
+      ${q.hint ? `<div class="hint-box">${q.hint}</div>` : ''}
+      <div class="fill-row">
+        <input class="fill-input" id="fi" placeholder="type here…" autocomplete="off" />
+        <button class="submit-btn" id="fsub">Check ✓</button>
+      </div>`;
+  }
+
+  return `
+    <span class="badge ${badges[q.type]}">${labels[q.type]}</span>
+    <div class="q-text">${q.q}</div>
+    ${body}
+    <div id="fb"></div>
+    <div class="rule-box"><span>📌</span><span><b>Rule:</b> ${q.rule}</span></div>
+  `;
+}
+
+function attachEvents(q){
+  if(q.type === 'mcq'){
+    document.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if(answered) return;
+        answered = true;
+        const i = parseInt(btn.dataset.i);
+        const ok = i === q.ans;
+        document.querySelectorAll('.opt-btn').forEach((b,j) => {
+          b.disabled = true;
+          if(j === q.ans) b.classList.add('correct');
+          else if(j === i && !ok) b.classList.add('wrong');
+        });
+        handleResult(ok, q);
+      });
+    });
+
+  } else if(q.type === 'truefalse'){
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if(answered) return;
+        answered = true;
+        const val = btn.dataset.val === 'true';
+        const ok = val === q.ans;
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          b.disabled = true;
+          if(b.dataset.val === 'true' === q.ans) b.classList.add('correct');
+          else if(b === btn && !ok) b.classList.add('wrong');
+        });
+        handleResult(ok, q);
+      });
+    });
+
+  } else {
+    const inp = document.getElementById('fi');
+    const btn = document.getElementById('fsub');
+    const check = () => {
+      if(answered || !inp.value.trim()) return;
+      answered = true;
+      const v = inp.value.trim().toLowerCase();
+      const ok = v === q.ans.toLowerCase() || v === q.ans.toLowerCase().replace(/ than$/,'');
+      inp.disabled = true; btn.disabled = true;
+      inp.classList.add(ok ? 'correct' : 'wrong');
+      handleResult(ok, q);
+    };
+    btn.addEventListener('click', check);
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter') check(); });
+    inp.focus();
+  }
+}
+
+function handleResult(ok, q){
+  if(ok){ score++; spawnSparkles(); } else { lives = Math.max(0, lives-1); }
+  const fb = document.getElementById('fb');
+  fb.innerHTML = `
+    <div class="feedback ${ok?'ok':'err'}">
+      <span class="fb-icon">${ok ? '🎉' : '😅'}</span>
+      <span>${q.exp}</span>
+    </div>
+    <button class="next-btn" id="nxt">
+      ${idx < questions.length-1 && lives > 0 ? 'Next Question →' : 'See Results 🏆'}
+    </button>`;
+  document.getElementById('nxt').addEventListener('click', () => {
+    idx++; answered = false; render();
+  });
+}
+
+function spawnSparkles(){
+  const em = ['⭐','🌟','✨','💫','🎊'];
+  for(let i=0; i<6; i++){
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    el.textContent = em[Math.floor(Math.random()*em.length)];
+    el.style.left = (15+Math.random()*70)+'vw';
+    el.style.top  = (20+Math.random()*55)+'vh';
+    el.style.animationDelay = (i*.1)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1400);
+  }
+}
+
+function resultHTML(){
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+  const trophy = pct>=90?'🏆':pct>=70?'🥇':pct>=50?'🥈':'📚';
+  const title  = pct>=90?'Champion!':pct>=70?'Great Job!':pct>=50?'Good Work!':'Keep Trying!';
+  const sub    = pct>=90?'You are a Comparative Adjective Master!':
+                 pct>=70?'You really know your comparatives!':
+                 pct>=50?"You're getting the hang of it. Keep practising!":
+                 'Review the rules and try again — you can do it!';
+  const stars  = pct>=90?'⭐⭐⭐⭐⭐':pct>=70?'⭐⭐⭐⭐':pct>=50?'⭐⭐⭐':'⭐⭐';
+  return `
+    <div class="header"><h1>🌟 Comparative Adventure!</h1></div>
+    <div class="result-card">
+      <div class="trophy">${trophy}</div>
+      <div class="res-title">${title}</div>
+      <div class="res-sub">${sub}</div>
+      <div class="res-score">${score} <span style="font-size:1.4rem;color:var(--muted)">/ ${total}</span></div>
+      <div class="res-stars">${stars}</div>
+      <div class="summary-box">
+        <div class="sum-title">📌 Quick Review:</div>
+        <div class="sum-row">🔹 Short adjectives → <b>-er + than</b> &nbsp; tall → taller</div>
+        <div class="sum-row">🔹 Ending in -y → <b>drop y + -ier</b> &nbsp; heavy → heavier</div>
+        <div class="sum-row">🔹 CVC pattern → <b>double + -er</b> &nbsp; big → bigger, hot → hotter</div>
+        <div class="sum-row">🔹 Long adjectives → <b>more + adjective</b> &nbsp; beautiful → more beautiful</div>
+      </div>
+      <button class="restart-btn" onclick="restartGame()">🔄 Play Again!</button>
+    </div>`;
+}
+
+function restartGame(){
+  questions = shuffle(ALL_QUESTIONS);
+  idx=0; score=0; lives=3; answered=false;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
